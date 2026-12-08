@@ -1,0 +1,94 @@
+# Jagmohan Sapra Astrology — Apache config (works in /jagmohan/ AND domain root)
+
+Options -Indexes -MultiViews
+
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Deny direct access to sensitive paths
+  RewriteRule ^config/ - [F,L]
+  RewriteRule ^includes/ - [F,L]
+  RewriteRule ^lib/ - [F,L]
+  RewriteRule ^storage/ - [F,L]
+  RewriteRule ^scripts/ - [F,L]
+  RewriteRule ^tools/ - [F,L]
+  RewriteRule ^\.env$ - [F,L]
+
+  # Dynamic robots.txt + sitemap.xml
+  RewriteRule ^robots\.txt$ robots.php [L]
+  RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
+  # Force HTTPS in production (enable when SSL is active)
+  # RewriteCond %{HTTPS} !=on
+  # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # --- SEO: strip index.php from visible URLs (301) ---
+  # Capture install prefix (empty at domain root, e.g. "jagmohn/" in subfolder)
+  RewriteCond %{THE_REQUEST} \s/+([^\s]*?)index\.php[\s?] [NC]
+  RewriteRule ^index\.php$ /%1 [R=301,L]
+
+  # --- SEO: location.php?slug=x → /locations/x/ ---
+  RewriteCond %{THE_REQUEST} \s/+([^\s]*?)location\.php\?slug=([a-z0-9-]+) [NC]
+  RewriteRule ^location\.php$ /%1locations/%2/ [R=301,L,QSD]
+
+  # --- SEO: redirect public root *.php → clean paths (keep /api/*.php) ---
+  RewriteCond %{THE_REQUEST} \s/+([^\s]*?)(about|services|kundli-matching|book-consultation|contact|privacy-policy|terms|refund-policy|payment-success|payment-failed|locations)\.php[\s?] [NC]
+  RewriteRule ^(about|services|kundli-matching|book-consultation|contact|privacy-policy|terms|refund-policy|payment-success|payment-failed|locations)\.php$ /%1%2 [R=301,L]
+
+  # --- SEO: /services/slug.php → /services/slug ---
+  RewriteCond %{THE_REQUEST} \s/+([^\s]*?)services/([a-z0-9-]+)\.php[\s?] [NC]
+  RewriteRule ^services/([a-z0-9-]+)\.php$ /%1services/%2 [R=301,L]
+
+  # Existing files (assets, api scripts). Note: /locations/ is a real folder — slug routes still need rewrite below.
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteRule ^ - [L]
+
+  # Locations hub — serve root locations.php so base_url / assets resolve correctly
+  RewriteRule ^locations/?$ locations.php [L,QSA]
+
+  # Location detail pages (fixes live 404 when clean URLs are used)
+  RewriteRule ^locations/([a-z0-9-]+)/?$ location.php?slug=$1 [L,QSA]
+
+  # Clean service URLs: /services/birth-chart-analysis
+  RewriteRule ^services/([a-z0-9-]+)/?$ services/$1.php [L,QSA]
+
+  # Clean root pages: /about → about.php
+  RewriteRule ^(about|services|kundli-matching|book-consultation|contact|privacy-policy|terms|refund-policy|payment-success|payment-failed)/?$ $1.php [L,QSA]
+
+  # Front-controller fallback (locations + any other clean route)
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ router.php [L,QSA]
+</IfModule>
+
+<Files ".env">
+  Require all denied
+</Files>
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+</IfModule>
+
+# Browser caching for static assets
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 7 days"
+  ExpiresByType application/javascript "access plus 7 days"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+  ExpiresByType video/mp4 "access plus 7 days"
+  ExpiresByType font/woff2 "access plus 30 days"
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json image/svg+xml
+</IfModule>

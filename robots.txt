@@ -1,0 +1,16 @@
+User-agent: *
+Allow: /
+
+Disallow: /api/
+Disallow: /config/
+Disallow: /includes/
+Disallow: /lib/
+Disallow: /storage/
+Disallow: /scripts/
+Disallow: /tools/
+Disallow: /payment-success.php
+Disallow: /payment-failed.php
+
+# Prefer /robots.php via .htaccess rewrite for the correct absolute Sitemap URL.
+# Fallback if rewrite is unavailable — update this domain after go-live:
+Sitemap: /sitemap.php

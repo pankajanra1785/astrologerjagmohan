@@ -1,0 +1,15 @@
+.env
+/storage/bookings/*.json
+/storage/logs/*
+!storage/bookings/.htaccess
+!storage/logs/.gitkeep
+!storage/bookings/.gitkeep
+.DS_Store
+Thumbs.db
+vendor/
+*.log
+
+/tools/*.exe
+/tools/*.json
+/tools/cookies.txt
+/assets/videos/ig-*.mp4

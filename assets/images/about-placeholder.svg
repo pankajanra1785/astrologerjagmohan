@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="900" viewBox="0 0 720 900">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#39245C"/>
+      <stop offset="100%" stop-color="#10152C"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="900" fill="url(#bg)"/>
+  <circle cx="360" cy="340" r="120" fill="none" stroke="#D6B46A" stroke-width="2"/>
+  <circle cx="360" cy="300" r="48" fill="#EAE4F4" opacity="0.25"/>
+  <ellipse cx="360" cy="430" rx="80" ry="50" fill="#EAE4F4" opacity="0.2"/>
+  <text x="360" y="620" text-anchor="middle" fill="#D6B46A" font-family="Georgia, serif" font-size="28">Portrait Placeholder</text>
+  <text x="360" y="660" text-anchor="middle" fill="#F8F4EA" font-family="Arial, sans-serif" font-size="16" opacity="0.8">Replace with actual photograph</text>
+</svg>

@@ -1,0 +1,5 @@
+# Allow public access to video assets
+<IfModule mod_headers.c>
+  Header set Accept-Ranges bytes
+  Header set Cache-Control "public, max-age=604800"
+</IfModule>

@@ -1,0 +1,8 @@
+# Route /locations/{slug}/ → location.php even if root rewrite is restricted
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^([a-z0-9-]+)/?$ ../location.php?slug=$1 [L,QSA]
+</IfModule>
